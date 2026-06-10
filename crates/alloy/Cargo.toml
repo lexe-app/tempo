@@ -18,8 +18,10 @@ workspace = true
 
 [dependencies]
 tempo-contracts = { workspace = true, features = ["rpc"] }
-tempo-primitives = { workspace = true, features = ["serde", "rpc"] }
-tempo-chainspec = { workspace = true, default-features = false }
+# Lexe SGX fork: drop default features (which pull reth/evm/revm); reth-free
+# clients need only std+serde. (`rpc`'s only code now lives behind `reth`.)
+tempo-primitives = { workspace = true, default-features = false, features = ["std", "serde"] }
+tempo-chainspec = { workspace = true, default-features = false, features = ["std", "serde"] }
 tempo-evm = { workspace = true, optional = true }
 tempo-revm = { workspace = true, optional = true }
 

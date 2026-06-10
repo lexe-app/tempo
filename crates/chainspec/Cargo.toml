@@ -17,7 +17,9 @@ publish = true
 workspace = true
 
 [dependencies]
-tempo-primitives.workspace = true
+# Lexe SGX fork: disable default features (which pull reth/evm); the chainspec
+# `std`/`serde`/`reth` features re-enable the matching tempo-primitives features.
+tempo-primitives = { workspace = true, default-features = false }
 
 reth-cli = { workspace = true, optional = true }
 reth-chainspec = { workspace = true, optional = true }
