@@ -19,15 +19,10 @@ workspace = true
 [dependencies]
 tempo-contracts.workspace = true
 
-# Reth
-reth-db-api = { workspace = true, optional = true }
-reth-ethereum-primitives = { workspace = true, optional = true }
-reth-primitives-traits = { workspace = true, optional = true }
-reth-codecs = { workspace = true, optional = true }
-reth-rpc-convert = { workspace = true, optional = true }
-
-# revm
-revm = { workspace = true, optional = true }
+# Lexe SGX fork: the optional reth/revm deps are removed so they never enter a
+# downstream lockfile (and thus aren't vendored for the SGX build). The reth-only
+# features below are kept as no-ops so the (never-compiled) reth-gated code still
+# has valid `cfg(feature = ...)` gates.
 
 # Alloy
 alloy-consensus = { workspace = true, features = ["k256"] }
@@ -41,7 +36,6 @@ alloy-network = { workspace = true, optional = true }
 # Utils
 arbitrary = { workspace = true, features = ["derive"], optional = true }
 derive_more.workspace = true
-modular-bitfield = { version = "0.13.1", optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 once_cell = { version = "1.21", default-features = false }
@@ -85,52 +79,28 @@ std = [
 	"derive_more/std",
 	"once_cell/std",
 	"p256/std",
-	"reth-ethereum-primitives?/std",
-	"reth-primitives-traits?/std",
-	"revm?/std",
-	"revm?/blst",
-	"revm?/c-kzg",
 	"serde/std",
 	"serde_json/std",
 	"sha2/std",
 	"alloy-sol-types/std",
 	"tempo-contracts/std",
-	"reth-codecs?/std"
 ]
-reth = [
-	"dep:reth-ethereum-primitives",
-	"dep:reth-primitives-traits",
-	"serde",
-	# Lexe SGX fork: the reth-based rpc conversions moved here from `rpc`.
-	"rpc",
-	"reth-ethereum-primitives/rpc",
-	"dep:reth-rpc-convert",
-]
+# Lexe SGX fork: no-op (reth deps removed); kept so `cfg(feature = "reth")` and
+# the `reth`-gated rpc conversions still have valid gates without pulling reth.
+reth = ["serde", "rpc"]
 serde = [
 	"dep:alloy-serde",
 	"alloy-consensus/serde",
-	"reth-primitives-traits?/serde",
-	"reth-ethereum-primitives?/serde",
 	"alloy-eips/serde",
 	"alloy-primitives/serde",
-	"reth-codecs?/serde",
 	"p256/serde",
 	"rand/serde",
 	"tracing-subscriber/serde",
-	"revm?/serde",
 	"tempo-contracts/serde",
 ]
-evm = ["dep:revm"]
-reth-codec = [
-	"reth",
-	"serde",
-	"dep:reth-codecs",
-	"dep:reth-db-api",
-	"dep:modular-bitfield",
-	"reth-ethereum-primitives/reth-codec",
-	"reth-codecs/alloy",
-	"reth-primitives-traits/reth-codec",
-]
+# Lexe SGX fork: no-ops (revm / reth-codecs deps removed); kept as valid gates.
+evm = []
+reth-codec = ["reth", "serde"]
 serde-bincode-compat = [
 	"reth",
 	"serde",
@@ -145,13 +115,8 @@ arbitrary = [
 	"alloy-consensus/arbitrary",
 	"alloy-primitives/arbitrary",
 	"alloy-eips/arbitrary",
-	"reth-codecs?/arbitrary",
 	"alloy-serde?/arbitrary",
-	"reth-ethereum-primitives?/arbitrary",
-	"reth-primitives-traits?/arbitrary",
 	"alloy-rpc-types-eth?/arbitrary",
-	"reth-db-api?/arbitrary",
-	"revm?/arbitrary",
 	"alloy-sol-types/arbitrary",
 ]
 # Lexe SGX fork: `rpc` no longer pulls reth/revm — the `reth_rpc_convert` impls

@@ -22,8 +22,6 @@ tempo-contracts = { workspace = true, features = ["rpc"] }
 # clients need only std+serde. (`rpc`'s only code now lives behind `reth`.)
 tempo-primitives = { workspace = true, default-features = false, features = ["std", "serde"] }
 tempo-chainspec = { workspace = true, default-features = false, features = ["std", "serde"] }
-tempo-evm = { workspace = true, optional = true }
-tempo-revm = { workspace = true, optional = true }
 
 alloy-consensus.workspace = true
 alloy-contract.workspace = true
@@ -39,10 +37,8 @@ alloy-sol-types.workspace = true
 alloy-json-rpc.workspace = true
 alloy-transport.workspace = true
 
-reth-evm = { workspace = true, optional = true }
-reth-primitives-traits = { workspace = true, optional = true }
-reth-rpc-convert = { workspace = true, optional = true }
-reth-rpc-eth-types = { workspace = true, optional = true }
+# Lexe SGX fork: optional reth/tempo-evm/tempo-revm deps removed so they never
+# enter a downstream lockfile. The `reth` feature below is kept as a no-op.
 
 tower.workspace = true
 dashmap.workspace = true
@@ -65,16 +61,7 @@ tokio.workspace = true
 
 [features]
 default = []
-reth = [
-    "dep:tempo-evm",
-    "dep:tempo-revm",
-    "dep:reth-evm",
-    "dep:reth-primitives-traits",
-    "dep:reth-rpc-convert",
-    "dep:reth-rpc-eth-types",
-    "tempo-primitives/reth",
-    "tempo-chainspec/reth",
-]
+reth = ["tempo-primitives/reth", "tempo-chainspec/reth"]
 asm-keccak = [
     "alloy-primitives/asm-keccak",
     "alloy/asm-keccak",
