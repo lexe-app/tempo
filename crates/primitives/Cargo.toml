@@ -47,7 +47,8 @@ serde_json.workspace = true
 once_cell = { version = "1.21", default-features = false }
 
 # Cryptography
-aws-lc-rs = { version = "1.16.2", optional = true, default-features = false, features = ["alloc", "non-fips", "ring-sig-verify"] }
+# Lexe SGX fork: dropped `aws-lc-rs` (C deps don't build for SGX); P256
+# verification now always uses the pure-Rust `p256` crate.
 base64.workspace = true
 ed25519-consensus = { workspace = true, default-features = false }
 p256 = { workspace = true, features = ["ecdsa"] }
@@ -79,7 +80,6 @@ std = [
 	"alloy-primitives/std",
 	"alloy-rlp/std",
 	"alloy-serde?/std",
-	"dep:aws-lc-rs",
 	"ed25519-consensus/std",
 	"base64/std",
 	"derive_more/std",

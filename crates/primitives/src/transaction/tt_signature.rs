@@ -769,36 +769,6 @@ fn concat<const N: usize>(slices: &[&[u8]]) -> [u8; N] {
     out
 }
 
-#[cfg(feature = "std")]
-fn verify_p256_signature_with_aws_lc(
-    r: &[u8],
-    s: &[u8],
-    pub_key_x: &[u8],
-    pub_key_y: &[u8],
-    message_hash: &B256,
-) -> Result<(), &'static str> {
-    use aws_lc_rs::{
-        digest::{Digest as AwsLcDigest, SHA256 as AwsLcSha256},
-        signature::{ECDSA_P256_SHA256_FIXED, ParsedPublicKey as AwsLcParsedPublicKey},
-    };
-
-    let encoded_point = concat::<65>(&[&[0x04], pub_key_x, pub_key_y]);
-    let verifying_key = AwsLcParsedPublicKey::new(&ECDSA_P256_SHA256_FIXED, encoded_point)
-        .map_err(|_| "Invalid P256 public key")?;
-
-    let signature = concat::<64>(&[r, s]);
-
-    // Tempo verifies already-computed 32-byte message digests.
-    // Switching to message-based aws-lc verifier would hash again and change consensus behavior.
-    let digest = AwsLcDigest::import_less_safe(message_hash.as_slice(), &AwsLcSha256)
-        .map_err(|_| "Invalid P256 message digest")?;
-
-    verifying_key
-        .verify_digest_sig(&digest, &signature)
-        .map_err(|_| "P256 signature verification failed")
-}
-
-#[cfg(any(test, not(feature = "std")))]
 fn verify_p256_signature_with_p256(
     r: &[u8],
     s: &[u8],
@@ -836,10 +806,8 @@ fn verify_p256_signature_with_p256(
 /// requiring s <= n/2 (the "low-s" requirement), we ensure only one canonical
 /// form is accepted, preventing transaction hash malleability attacks.
 ///
-/// NOTE: this function conditionally compiles based on the cfg
-/// - !std → p256
-/// - std && !test → aws-lc-rs (best performance)
-/// - std && test → both (ensures verification backend alignment)
+/// Lexe SGX fork: always verifies via the pure-Rust `p256` crate (the `aws-lc-rs`
+/// backend was removed since its C deps don't build for SGX).
 fn verify_p256_signature_internal(
     r: &[u8],
     s: &[u8],
@@ -852,32 +820,7 @@ fn verify_p256_signature_internal(
         return Err("P256 signature has high s value");
     }
 
-    #[cfg(all(feature = "std", not(test)))]
-    {
-        // production `std` builds use the `aws-lc-rs` crate
-        verify_p256_signature_with_aws_lc(r, s, pub_key_x, pub_key_y, message_hash)
-    }
-
-    #[cfg(not(feature = "std"))]
-    {
-        // production `no-std` builds use the `p256` crate
-        verify_p256_signature_with_p256(r, s, pub_key_x, pub_key_y, message_hash)
-    }
-
-    #[cfg(all(feature = "std", test))]
-    {
-        // test builds use both crates to verify alignment
-        let aws_lc = verify_p256_signature_with_aws_lc(r, s, pub_key_x, pub_key_y, message_hash);
-        let p256 = verify_p256_signature_with_p256(r, s, pub_key_x, pub_key_y, message_hash);
-
-        assert_eq!(
-            aws_lc.is_ok(),
-            p256.is_ok(),
-            "aws-lc and p256 verification backends disagreed"
-        );
-
-        aws_lc
-    }
+    verify_p256_signature_with_p256(r, s, pub_key_x, pub_key_y, message_hash)
 }
 
 /// Minimal struct to deserialize only the fields we need from clientDataJSON.
