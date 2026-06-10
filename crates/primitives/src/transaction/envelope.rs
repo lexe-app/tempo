@@ -512,7 +512,9 @@ fn is_tip1045_call(to: Option<&Address>, input: &[u8]) -> bool {
     }
 }
 
-#[cfg(feature = "rpc")]
+// Lexe SGX fork: gated under `reth` (was `rpc`) so the `rpc` feature no longer
+// drags in reth/revm. Reth-free clients (e.g. SGX) don't use these conversions.
+#[cfg(feature = "reth")]
 impl reth_rpc_convert::SignableTxRequest<TempoTxEnvelope>
     for alloy_rpc_types_eth::TransactionRequest
 {
@@ -531,7 +533,8 @@ impl reth_rpc_convert::SignableTxRequest<TempoTxEnvelope>
     }
 }
 
-#[cfg(feature = "rpc")]
+// Lexe SGX fork: gated under `reth` (was `rpc`) — see above.
+#[cfg(feature = "reth")]
 impl reth_rpc_convert::TryIntoSimTx<TempoTxEnvelope> for alloy_rpc_types_eth::TransactionRequest {
     fn try_into_sim_tx(self) -> Result<TempoTxEnvelope, ValueError<Self>> {
         let tx = self.clone().build_typed_simulate_transaction()?;

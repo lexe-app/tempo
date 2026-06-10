@@ -97,7 +97,15 @@ std = [
 	"tempo-contracts/std",
 	"reth-codecs?/std"
 ]
-reth = ["dep:reth-ethereum-primitives", "dep:reth-primitives-traits", "serde"]
+reth = [
+	"dep:reth-ethereum-primitives",
+	"dep:reth-primitives-traits",
+	"serde",
+	# Lexe SGX fork: the reth-based rpc conversions moved here from `rpc`.
+	"rpc",
+	"reth-ethereum-primitives/rpc",
+	"dep:reth-rpc-convert",
+]
 serde = [
 	"dep:alloy-serde",
 	"alloy-consensus/serde",
@@ -146,10 +154,10 @@ arbitrary = [
 	"revm?/arbitrary",
 	"alloy-sol-types/arbitrary",
 ]
+# Lexe SGX fork: `rpc` no longer pulls reth/revm — the `reth_rpc_convert` impls
+# (envelope.rs) moved to the `reth` feature, so reth-free clients (e.g. SGX) get
+# the alloy rpc types without compiling reth/revm.
 rpc = [
-	"reth",
-	"reth-ethereum-primitives/rpc",
 	"dep:alloy-rpc-types-eth",
-	"dep:reth-rpc-convert",
 	"dep:alloy-network",
 ]
